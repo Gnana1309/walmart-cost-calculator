@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>WM Cost Calculator | Walmart Sourcing Tool</title>
+    <!-- Updated: 2026-01-16 - PowerPoint: Smart 1-2 Slides (No Overlap) -->
+    
+    <!-- Chart.js for pie charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- PptxGenJS for PowerPoint export -->
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    
+    <link rel="stylesheet" href="css/app.css?v=20260116b">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1><img src="Logo.png" alt="Walmart" style="height: 35px; vertical-align: middle; margin-right: 5px;"> WM Cost Calculator</h1>
+                <p class="tagline">Product Cost Analysis & Export Tool</p>
+            </div>
+            <div class="header-actions" style="display: none;">
+                <button class="btn btn-export" onclick="previewCalculator()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                        <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                    </svg>
+                    Preview
+                </button>
+                <button class="btn btn-export" onclick="printCalculator()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/>
+                        <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/>
+                    </svg>
+                    Print
+                </button>
+                <button class="btn btn-export" onclick="exportToPDF()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                    </svg>
+                    PDF
+                </button>
+                <button class="btn btn-export" onclick="exportToExcel()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z"/>
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                    </svg>
+                    Excel
+                </button>
+                <button class="btn btn-export" onclick="exportToPPT()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                    </svg>
+                    PowerPoint
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Inputs -->
+            <div class="input-panel">
+                <!-- Program Details -->
+                <section class="input-section">
+                    <h3>Program Details</h3>
+                    <div class="form-grid">
+                        <!-- Row 1: Retail Market, Dept Number, Dept Name -->
+                        <div class="form-field">
+                            <label>Retail Market</label>
+                            <select id="retailMarket">
+                                <option value="">Select Market</option>
+                                <option value="US">United States</option>
+                                <option value="CA">Canada</option>
+                                <option value="MX">Mexico</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="CN">China</option>
+                                <option value="IN">India</option>
+                                <option value="JP">Japan</option>
+                                <option value="AR">Argentina</option>
+                                <option value="BR">Brazil</option>
+                                <option value="CL">Chile</option>
+                                <option value="ZA">South Africa</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Department Number</label>
+                            <input type="text" id="deptNumber" placeholder="e.g., 23" />
+                        </div>
+                        <div class="form-field">
+                            <label>Department Name</label>
+                            <input type="text" id="deptName" placeholder="e.g., Home Textiles" />
+                        </div>
+                        
+                        <!-- Row 2: Country, Supplier, Program -->
+                        <div class="form-field">
+                            <label>Country of Origin</label>
+                            <input type="text" id="countryOfOrigin" placeholder="e.g., India" />
+                        </div>
+                        <div class="form-field">
+                            <label>Supplier Name</label>
+                            <input type="text" id="supplierName" placeholder="Supplier name" />
+                        </div>
+                        <div class="form-field">
+                            <label>Program Description</label>
+                            <input type="text" id="programDescription" placeholder="Enter program description" />
+                        </div>
+                        
+                        <!-- Row 3: Dimension, GSM, PPW -->
+                        <div class="form-field">
+                            <label>Product Dimension / Size</label>
+                            <input type="text" id="productDimension" placeholder="e.g., 30x54 inches" />
+                        </div>
+                        <div class="form-field">
+                            <label>GSM</label>
+                            <input type="number" id="gsm" value="" placeholder="e.g., 450" />
+                        </div>
+                        <div class="form-field">
+                            <label>Product Weight (grams)</label>
+                            <input type="number" id="ppw" value="" placeholder="e.g., 480" oninput="recalculateAllMaterialRows()" />
+                        </div>
+                        
+                        <!-- Row 4: Currency From, Currency To, Exchange Rate -->
+                        <div class="form-field">
+                            <label>Currency From</label>
+                                <select id="fromCurrency">
+                                    <option value="">From Currency</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                    <option value="CNY">CNY - Chinese Yuan</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="KRW">KRW - South Korean Won</option>
+                                    <option value="VND">VND - Vietnamese Dong</option>
+                                    <option value="BDT">BDT - Bangladeshi Taka</option>
+                                    <option value="PKR">PKR - Pakistani Rupee</option>
+                                    <option value="MXN">MXN - Mexican Peso</option>
+                                    <option value="BRL">BRL - Brazilian Real</option>
+                                    <option value="CAD">CAD - Canadian Dollar</option>
+                                    <option value="AUD">AUD - Australian Dollar</option>
+                                    <option value="CHF">CHF - Swiss Franc</option>
+                                    <option value="SGD">SGD - Singapore Dollar</option>
+                                    <option value="HKD">HKD - Hong Kong Dollar</option>
+                                    <option value="THB">THB - Thai Baht</option>
+                                    <option value="IDR">IDR - Indonesian Rupiah</option>
+                                    <option value="MYR">MYR - Malaysian Ringgit</option>
+                                    <option value="PHP">PHP - Philippine Peso</option>
+                                    <option value="TRY">TRY - Turkish Lira</option>
+                                    <option value="ZAR">ZAR - South African Rand</option>
+                                    <option value="AED">AED - UAE Dirham</option>
+                                    <option value="SAR">SAR - Saudi Riyal</option>
+                                </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Currency To</label>
+                            <select id="toCurrency">
+                                    <option value="">To Currency</option>
+                                    <option value="USD" selected>USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                    <option value="CNY">CNY - Chinese Yuan</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="KRW">KRW - South Korean Won</option>
+                                    <option value="VND">VND - Vietnamese Dong</option>
+                                    <option value="BDT">BDT - Bangladeshi Taka</option>
+                                    <option value="PKR">PKR - Pakistani Rupee</option>
+                                    <option value="MXN">MXN - Mexican Peso</option>
+                                    <option value="BRL">BRL - Brazilian Real</option>
+                                    <option value="CAD">CAD - Canadian Dollar</option>
+                                    <option value="AUD">AUD - Australian Dollar</option>
+                                    <option value="CHF">CHF - Swiss Franc</option>
+                                    <option value="SGD">SGD - Singapore Dollar</option>
+                                    <option value="HKD">HKD - Hong Kong Dollar</option>
+                                    <option value="THB">THB - Thai Baht</option>
+                                    <option value="IDR">IDR - Indonesian Rupiah</option>
+                                    <option value="MYR">MYR - Malaysian Ringgit</option>
+                                    <option value="PHP">PHP - Philippine Peso</option>
+                                    <option value="TRY">TRY - Turkish Lira</option>
+                                    <option value="ZAR">ZAR - South African Rand</option>
+                                    <option value="AED">AED - UAE Dirham</option>
+                                    <option value="SAR">SAR - Saudi Riyal</option>
+                                </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Exchange Rate</label>
+                            <input type="number" id="exchangeRate" step="0.0001" value="" placeholder="Enter exchange rate" oninput="recalculateAllMaterialRows()" />
+                        </div>
+                        
+                        <!-- Row 5: FOB Quoted | Total | Difference -->
+                        <div class="form-field fob-quoted-field">
+                            <label>FOB Quoted</label>
+                            <div class="input-with-currency">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="fobQuoted" step="0.01" value="" placeholder="0.00" />
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label>Total</label>
+                            <div class="input-with-currency">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="totalDisplay" step="0.001" value="0.000" placeholder="0.000" readonly style="background: #f5f5f5; padding-left: 25px; color: #000; font-weight: 600;" />
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label>Difference (%)</label>
+                            <input type="text" id="differenceDisplay" value="0.000%" placeholder="0.000%" readonly style="background: #f5f5f5; font-weight: bold;" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Case Pack Details -->
+                <section class="input-section">
+                    <h3>Case Pack Details</h3>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Supplier Case Pack</label>
+                            <input type="number" id="outerCasePack" value="" placeholder="e.g., 12" />
+                        </div>
+                        <div class="form-field">
+                            <label>Warehouse Case Pack</label>
+                            <input type="number" id="innerCasePack" value="" placeholder="e.g., 4" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Blend Details -->
+                <section class="input-section">
+                    <h3>Blend Details</h3>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 500px;">
+                            <!-- Blend Header -->
+                            <div class="blend-header">
+                                <div>Fiber Name</div>
+                                <div>Percentage</div>
+                                <div></div>
+                            </div>
+                            <!-- Blend Rows -->
+                            <div id="blendInputs"></div>
+                            <!-- Blend Total Row -->
+                            <div id="blendTotal" class="blend-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addBlendRow()">+ Add Blend</button>
+                </section>
+
+                <!-- L4.1 Raw Material Costs -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.1 - Raw Material Costs</h3>
+                        <div id="materialTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 1030px;">
+                            <!-- Header Row -->
+                            <div class="material-header">
+                                <div>Material Name</div>
+                                <div>Specification</div>
+                                <div>Ratio %</div>
+                                <div>Rate/Kg</div>
+                                <div>Waste%</div>
+                                <div>$/Lbs</div>
+                                <div>$/Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Material Rows -->
+                            <div id="materialInputs"></div>
+                            <!-- Total Row -->
+                            <div id="materialTotal" class="material-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addMaterialRow()">+ Add Material</button>
+                </section>
+
+                <!-- L4.2 Manufacturing / Process Costs -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.2 - Manufacturing / Process Costs</h3>
+                        <div id="processTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="process-header">
+                                <div>Process Name</div>
+                                <div>Rate/Kg</div>
+                                <div>Wastage %</div>
+                                <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Process Rows -->
+                            <div id="processInputs"></div>
+                            <!-- Total Row -->
+                            <div id="processTotal" class="process-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addProcessRow()">+ Add Process</button>
+                </section>
+
+                <!-- L4.3 CSP (Cut, Sew & Pack) -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.3 - CSP (Cut, Sew & Pack)</h3>
+                        <div id="cspTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="csp-header">
+                                <div>CSP Name</div>
+                                <div>Rate/Piece</div>
+                                <div>Wastage %</div>
+                                <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- CSP Rows -->
+                            <div id="cspInputs"></div>
+                            <!-- Total Row -->
+                            <div id="cspTotal" class="csp-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addCSPRow()">+ Add CSP</button>
+                </section>
+
+                <!-- L4.4 Packaging & Trims -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.4 - Packaging & Trims</h3>
+                        <div id="packagingTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="packaging-header">
+                                <div>Packaging & Trims</div>
+                                <div>Rate/Piece</div>
+                                <div>Wastage %</div>
+                                <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Packaging Rows -->
+                            <div id="packagingInputs"></div>
+                            <!-- Total Row -->
+                            <div id="packagingTotal" class="packaging-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addPackagingRow()">+ Add Packaging</button>
+                </section>
+
+                <!-- L4.5 Over Heads -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.5 - Over Heads</h3>
+                        <div id="overheadTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="overhead-header">
+                                <div>Over Heads</div>
+                                <div>Rate/Piece</div>
+                                <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Overhead Rows -->
+                            <div id="overheadInputs"></div>
+                            <!-- Total Row -->
+                            <div id="overheadTotal" class="overhead-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addOverheadRow()">+ Add Overhead</button>
+                </section>
+
+                <!-- L4.6 Profit and Govt Incentives -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.6 - Profit and Govt Incentives</h3>
+                        <div id="profitTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="profit-header">
+                                <div>Profit / Incentives</div>
+                                <div>Rate/Piece</div>
+                                <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Profit Rows -->
+                            <div id="profitInputs"></div>
+                            <!-- Total Row -->
+                            <div id="profitTotal" class="profit-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addProfitRow()">+ Add Profit/Incentive</button>
+                </section>
+
+                <div class="action-buttons" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary btn-large" onclick="calculate()">🧮 Calculate</button>
+                    <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+                    <button class="btn btn-primary" id="btnPreview" onclick="showPreview()">👁️ Preview</button>
+                    <button class="btn btn-secondary" id="btnPrint" onclick="printOutput()">🖨️ Print</button>
+                    <button class="btn btn-secondary" id="btnPDF" onclick="exportToPDF()">📄 PDF</button>
+                    <button class="btn btn-secondary" id="btnExcel" onclick="exportToExcel()">📊 Excel</button>
+                    <button class="btn btn-secondary" id="btnPowerPoint" onclick="exportToPowerPoint()">📊 PowerPoint</button>
+                </div>
+            </div>
+
+            <!-- Hidden Output Panel (shown in modal) -->
+            <div class="a4-output-panel" id="outputPanel" style="display: none;">
+                <div class="a4-sheet">
+                    <!-- Single Line Header -->
+                    <div class="output-header-compact">
+                        <h2 style="margin: 0; color: #0071ce; font-size: 1.2rem;">Cost Analysis Report</h2>
+                        <div id="outputDateTime" style="font-size: 0.75rem; color: #666;">
+                            <!-- Date and time will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Top Section - Two Column Layout -->
+                    <div class="output-main-grid">
+                        <!-- Left Column: Program Details + L2 + L3 -->
+                        <div class="output-left">
+                            <!-- Program Details -->
+                            <div class="output-box">
+                                <h4 class="output-box-title">Program Details</h4>
+                                <div id="programDetails" class="output-box-content"></div>
+                            </div>
+
+                            <!-- L2 Summary -->
+                            <div class="output-box">
+                                <h4 class="output-box-title">L2 - Cost Summary</h4>
+                                <div id="l2SummaryOutput" class="output-box-content"></div>
+                            </div>
+
+                            <!-- L3 Breakdown -->
+                            <div class="output-box">
+                                <h4 class="output-box-title">L3 - Category Breakdown</h4>
+                                <div id="l3BreakdownOutput" class="output-box-content"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Pie Chart (half sheet height) -->
+                        <div class="output-right">
+                            <div class="output-box" style="max-height: 400px; overflow: hidden;">
+                                <h4 class="output-box-title">L4 Cost Distribution</h4>
+                                <div style="display: flex; flex-direction: column; align-items: center; padding: 5px;">
+                                    <canvas id="costPieChart" width="280" height="240" style="border: 1px solid #ddd; border-radius: 6px; background: #fff; max-width: 100%;"></canvas>
+                                    <div id="pieChartLegend" style="margin-top: 5px; width: 100%; font-size: 0.5rem;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- L4 Section - Full Width Below -->
+                    <div class="output-box" style="margin-top: 6px;">
+                        <h4 class="output-box-title" style="font-size: 0.75rem; padding: 4px 8px;">L4 - Section Breakdown</h4>
+                        <div id="l4DetailsOutput" class="output-box-content" style="padding: 4px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Output Preview Modal -->
+    <div id="previewModal" class="preview-modal">
+        <div class="preview-modal-overlay" onclick="closePreview()"></div>
+        <div class="preview-modal-content">
+            <div class="preview-modal-header">
+                <h2 style="margin: 0; color: #0071ce;">Cost Analysis Preview</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-secondary btn-small" onclick="printOutput()">🖨️ Print</button>
+                    <button class="btn btn-secondary btn-small" onclick="exportToPDF()">📄 PDF</button>
+                    <button class="btn btn-secondary btn-small" onclick="closePreview()">✕ Close</button>
+                </div>
+            </div>
+            <div class="preview-modal-body" id="previewContent">
+                <!-- A4 sheet will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.min.js"></script>
+    
+    <script src="js/calculator.js?v=20260116L"></script>
+    <script src="js/output.js?v=20260116L"></script>
+    <script src="js/ui.js?v=20260116L"></script>
+    <script src="js/exports-new.js?v=20260116L"></script>
+</body>
+</html>
